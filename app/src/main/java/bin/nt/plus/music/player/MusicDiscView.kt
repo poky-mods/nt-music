@@ -1,6 +1,7 @@
 package bin.nt.plus.music.player
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Outline
@@ -15,8 +16,10 @@ class MusicDiscView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : View(context, attrs) {
 
+    private var trackKey = ""
+    private var night = MusicDiscRenderer.isNight(context)
     private var style: SmokeStyle? = null
-    private var iconBitmap: Bitmap? = null
+    private var iconBitmap: Bitmap? = MusicDiscRenderer.iconBitmap(context, night)
     private var time = 0f
     private var speed = 0f
     private var lastTick = 0L
@@ -66,13 +69,23 @@ class MusicDiscView @JvmOverloads constructor(
             }
         }
         clipToOutline = true
-        iconBitmap = MusicDiscRenderer.iconBitmap(context)
     }
 
     fun setTrack(key: String) {
-        val next = SmokeStyle.forKey(key)
+        trackKey = key
+        val next = SmokeStyle.forKey(key, night)
         if (style === next) return
         style = next
+        invalidate()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val dark = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        if (dark == night) return
+        night = dark
+        iconBitmap = MusicDiscRenderer.iconBitmap(context, dark)
+        style = SmokeStyle.forKey(trackKey, dark)
         invalidate()
     }
 
@@ -118,7 +131,7 @@ class MusicDiscView @JvmOverloads constructor(
         val cx = width / 2f
         val cy = height / 2f
         MusicDiscRenderer.drawSmoke(canvas, cx, cy, radius, current, time)
-        iconBitmap?.let { MusicDiscRenderer.drawIcon(canvas, cx, cy, radius, it) }
+        iconBitmap?.let { MusicDiscRenderer.drawIcon(canvas, cx, cy, radius, it, night) }
     }
 
     private companion object {

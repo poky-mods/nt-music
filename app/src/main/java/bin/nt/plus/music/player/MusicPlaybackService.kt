@@ -451,12 +451,13 @@ class MusicPlaybackService : MediaSessionService() {
     }
 
     private fun discArtwork(track: MusicTrack): ByteArray? {
-        artworkCache[track.path]?.let { return it }
+        val cacheKey = (if (MusicDiscRenderer.isNight(this)) "n|" else "d|") + track.path
+        artworkCache[cacheKey]?.let { return it }
         val bitmap = MusicDiscRenderer.render(this, track.path, 256)
         val bytes = ByteArrayOutputStream()
         if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, bytes)) return null
         val result = bytes.toByteArray()
-        artworkCache[track.path] = result
+        artworkCache[cacheKey] = result
         return result
     }
 

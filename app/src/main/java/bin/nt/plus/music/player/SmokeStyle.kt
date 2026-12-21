@@ -12,6 +12,7 @@ import kotlin.math.roundToInt
 internal class SmokeStyle private constructor() {
 
     val colors = IntArray(COLOR_COUNT)
+    var night = false
     var baseCenter = 0
     var baseMid = 0
     var baseEdge = 0
@@ -95,9 +96,9 @@ internal class SmokeStyle private constructor() {
         const val COLOR_COUNT = 6
         const val VARIANT_COUNT = 3
         private const val TEXTURE_SIZE = 64
-        private const val CLOUD_COUNT = 5
-        private const val STREAMER_COUNT = 7
-        private const val ACCENT_COUNT = 4
+        private const val CLOUD_COUNT = 8
+        private const val STREAMER_COUNT = 9
+        private const val ACCENT_COUNT = 5
         private val TWO_PI = (PI * 2.0).toFloat()
         private const val CACHE_LIMIT = 12
 
@@ -120,38 +121,53 @@ internal class SmokeStyle private constructor() {
 
         private val cache = object : LruCache<String, SmokeStyle>(CACHE_LIMIT) {}
 
-        fun forKey(key: String): SmokeStyle {
+        fun forKey(key: String, night: Boolean = false): SmokeStyle {
             val normalized = key.ifEmpty { DEFAULT_KEY }
-            cache.get(normalized)?.let { return it }
-            val style = build(normalized)
-            cache.put(normalized, style)
+            val cacheKey = (if (night) "n|" else "d|") + normalized
+            cache.get(cacheKey)?.let { return it }
+            val style = build(normalized, night)
+            cache.put(cacheKey, style)
             return style
         }
 
         private const val DEFAULT_KEY = "nt-music"
 
-        private fun build(key: String): SmokeStyle {
+        private fun build(key: String, night: Boolean): SmokeStyle {
             val seed = fnv1a(key)
             val rng = Random(seed.toLong() and 0xFFFFFFFFL)
             val style = SmokeStyle()
+            style.night = night
 
             val scheme = SCHEMES[rng.nextInt(SCHEMES.size)]
             val shift = rng.nextFloat() * 360f
             for (i in style.colors.indices) {
-                if (i < 5) {
-                    val hue = scheme[i] + shift
-                    val sat = 0.66f + rng.nextFloat() * 0.26f
-                    val value = 0.84f + rng.nextFloat() * 0.16f
-                    style.colors[i] = hsv(hue, sat, value)
+                val hue = if (i < 5) {
+                    scheme[i] + shift
                 } else {
-                    val hue = scheme[2] + shift + rng.nextFloat() * 40f
-                    style.colors[i] = hsv(hue, 0.16f + rng.nextFloat() * 0.14f, 1f)
+                    scheme[2] + shift + rng.nextFloat() * 40f
+                }
+                val tone = rng.nextFloat()
+                val depth = rng.nextFloat()
+                style.colors[i] = when {
+                    i >= 5 && night -> hsv(hue, 0.16f + tone * 0.14f, 1f)
+                    i >= 5 -> hsv(hue, 0.86f + tone * 0.14f, 0.58f + depth * 0.20f)
+                    night -> hsv(hue, 0.66f + tone * 0.26f, 0.84f + depth * 0.16f)
+                    else -> hsv(hue, 0.84f + tone * 0.15f, 0.82f + depth * 0.18f)
                 }
             }
 
-            style.baseCenter = hsv(scheme[2] + shift, 0.58f, 0.22f + rng.nextFloat() * 0.09f)
-            style.baseMid = hsv(scheme[0] + shift, 0.66f, 0.115f + rng.nextFloat() * 0.045f)
-            style.baseEdge = hsv(scheme[1] + shift, 0.60f, 0.05f + rng.nextFloat() * 0.03f)
+            val baseTone = rng.nextFloat()
+            val baseDepth = rng.nextFloat()
+            val rimTone = rng.nextFloat()
+            if (night) {
+                style.baseCenter = hsv(scheme[2] + shift, 0.58f, 0.22f + baseTone * 0.09f)
+                style.baseMid = hsv(scheme[0] + shift, 0.66f, 0.115f + baseDepth * 0.045f)
+                style.baseEdge = hsv(scheme[1] + shift, 0.60f, 0.05f + rimTone * 0.03f)
+            } else {
+                style.baseCenter = hsv(scheme[2] + shift, 0.05f + baseTone * 0.05f, 0.998f)
+                style.baseMid = hsv(scheme[0] + shift, 0.10f + baseDepth * 0.08f, 0.975f - baseDepth * 0.015f)
+                style.baseEdge = hsv(scheme[1] + shift, 0.24f + rimTone * 0.12f, 0.92f - rimTone * 0.04f)
+            }
             style.vortex = if (rng.nextFloat() < 0.72f) 1f else -1f
             style.timeScale = 0.8f + rng.nextFloat() * 0.45f
 
@@ -162,43 +178,48 @@ internal class SmokeStyle private constructor() {
                 order[i] = order[j]
                 order[j] = tmp
             }
+            val cloudSlot = TWO_PI / CLOUD_COUNT
+            val cloudBase = rng.nextFloat() * TWO_PI
             for (i in 0 until CLOUD_COUNT) {
                 val c = style.clouds[i]
                 c.color = order[i % order.size]
                 c.variant = i % VARIANT_COUNT
-                c.orbit = 0.12f + rng.nextFloat() * 0.38f
-                c.phase = rng.nextFloat() * TWO_PI
+                c.orbit = 0.20f + ((i + rng.nextFloat()) / CLOUD_COUNT) * 0.58f
+                c.phase = (i + rng.nextFloat() * 0.9f) * cloudSlot + cloudBase
                 c.speed = (0.045f + rng.nextFloat() * 0.07f) * style.vortex
                 c.wobFreq = 0.13f + rng.nextFloat() * 0.18f
                 c.wobAmp = 0.09f + rng.nextFloat() * 0.12f
                 c.wobPhase = rng.nextFloat() * TWO_PI
-                c.size = 0.58f + rng.nextFloat() * 0.36f
-                c.alpha = 0.14f + rng.nextFloat() * 0.13f
+                c.size = 0.82f + rng.nextFloat() * 0.42f
+                c.alpha = 0.15f + rng.nextFloat() * 0.11f
                 c.breathFreq = 0.11f + rng.nextFloat() * 0.16f
                 c.breathPhase = rng.nextFloat() * TWO_PI
                 c.spin = (0.05f + rng.nextFloat() * 0.09f) * style.vortex
                 c.rot0 = rng.nextFloat() * TWO_PI
             }
 
+            val streamSlot = TWO_PI / STREAMER_COUNT
+            val streamBase = rng.nextFloat() * TWO_PI
             for (i in 0 until STREAMER_COUNT) {
                 val s = style.streamers[i]
                 s.colorA = rng.nextInt(5)
                 s.colorB = (s.colorA + 1 + rng.nextInt(3)) % 5
                 s.variant = rng.nextInt(VARIANT_COUNT)
-                s.orbit = 0.18f + rng.nextFloat() * 0.42f
-                s.angle = rng.nextFloat() * TWO_PI
+                val reach = (i + rng.nextFloat()) / STREAMER_COUNT
+                s.orbit = 0.05f + reach * 0.90f
+                s.angle = (i + rng.nextFloat() * 0.9f) * streamSlot + streamBase
                 s.speed = (0.06f + rng.nextFloat() * 0.10f) * style.vortex
                 s.wobAmp = 0.14f + rng.nextFloat() * 0.24f
                 s.wobFreq = 0.09f + rng.nextFloat() * 0.13f
                 s.wobPhase = rng.nextFloat() * TWO_PI
-                s.span = 0.85f + rng.nextFloat() * 0.95f
-                s.bendAmp = 0.09f + rng.nextFloat() * 0.17f
+                s.span = 1.0f + rng.nextFloat() * 0.9f + reach * 0.8f
+                s.bendAmp = 0.07f + rng.nextFloat() * 0.17f
                 s.bendK = 1.0f + rng.nextFloat() * 1.6f
                 s.bendFreq = 0.09f + rng.nextFloat() * 0.15f
                 s.bendPhase = rng.nextFloat() * TWO_PI
-                s.size = 0.115f + rng.nextFloat() * 0.085f
+                s.size = 0.14f + rng.nextFloat() * 0.10f + reach * 0.08f
                 s.alpha = 0.085f + rng.nextFloat() * 0.075f
-                s.count = 12 + rng.nextInt(3)
+                s.count = 13 + rng.nextInt(3)
                 s.pulseAmp = 0.025f + rng.nextFloat() * 0.055f
                 s.pulseFreq = 0.07f + rng.nextFloat() * 0.09f
                 s.pulsePhase = rng.nextFloat() * TWO_PI
@@ -207,24 +228,27 @@ internal class SmokeStyle private constructor() {
                 s.flowPhase = rng.nextFloat() * TWO_PI
             }
 
+            val accentSlot = TWO_PI / ACCENT_COUNT
+            val accentBase = rng.nextFloat() * TWO_PI
             for (i in 0 until ACCENT_COUNT) {
                 val a = style.accents[i]
                 a.color = if (i % 2 == 0) 5 else rng.nextInt(5)
                 a.variant = rng.nextInt(VARIANT_COUNT)
-                a.orbit = 0.16f + rng.nextFloat() * 0.40f
-                a.angle = rng.nextFloat() * TWO_PI
+                val reach = (i + rng.nextFloat()) / ACCENT_COUNT
+                a.orbit = 0.08f + reach * 0.86f
+                a.angle = (i + rng.nextFloat() * 0.9f) * accentSlot + accentBase
                 a.speed = (0.085f + rng.nextFloat() * 0.13f) * style.vortex
                 a.wobAmp = 0.10f + rng.nextFloat() * 0.2f
                 a.wobFreq = 0.11f + rng.nextFloat() * 0.15f
                 a.wobPhase = rng.nextFloat() * TWO_PI
-                a.span = 0.65f + rng.nextFloat() * 0.75f
+                a.span = 0.85f + rng.nextFloat() * 0.8f + reach * 0.6f
                 a.bendAmp = 0.06f + rng.nextFloat() * 0.13f
                 a.bendK = 1.0f + rng.nextFloat() * 1.8f
                 a.bendFreq = 0.12f + rng.nextFloat() * 0.18f
                 a.bendPhase = rng.nextFloat() * TWO_PI
-                a.size = 0.048f + rng.nextFloat() * 0.048f
+                a.size = 0.05f + rng.nextFloat() * 0.055f + reach * 0.025f
                 a.alpha = 0.11f + rng.nextFloat() * 0.11f
-                a.count = 9 + rng.nextInt(3)
+                a.count = 10 + rng.nextInt(3)
                 a.pulseAmp = 0.03f + rng.nextFloat() * 0.05f
                 a.pulseFreq = 0.09f + rng.nextFloat() * 0.10f
                 a.pulsePhase = rng.nextFloat() * TWO_PI
