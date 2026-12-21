@@ -14,7 +14,7 @@
     android:paddingEnd="12dp"
     android:paddingBottom="8dp">
 
-    <bin.nt.plus.music.MusicDiscView
+    <bin.nt.plus.music.player.MusicDiscView
         android:id="@+id/songArt"
         android:layout_width="52dp"
         android:layout_height="52dp"

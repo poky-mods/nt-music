@@ -11,11 +11,11 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "bin.nt.plus"
+    namespace = "bin.nt.plus.music"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "bin.nt.plus"
+        applicationId = "bin.nt.plus.music"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
@@ -35,8 +35,17 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            if (keystorePropertiesFile.exists()) signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 

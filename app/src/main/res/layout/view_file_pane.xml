@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <bin.nt.plus.widget.FastScrollerRecyclerView
+    <bin.nt.plus.music.widget.FastScrollerRecyclerView
         android:id="@+id/fileList"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

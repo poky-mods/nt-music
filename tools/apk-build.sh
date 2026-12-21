@@ -66,6 +66,10 @@ step_sdk_components() {
 }
 
 step_keystore() {
+  if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+    echo "::warning::RELEASE_KEYSTORE_BASE64 is not set - the release APK will be debug-signed."
+    return 0
+  fi
   mkdir -p keystore
   echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > keystore/release.jks
   echo "storeFile=keystore/release.jks" > keystore.properties
