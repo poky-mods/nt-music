@@ -12,7 +12,6 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
@@ -22,6 +21,7 @@ import bin.nt.plus.databinding.ActivityMainBinding
 import bin.nt.plus.file.MimeFileTypes
 import bin.nt.plus.file.picker.FilePickerActivity
 import bin.nt.plus.music.MusicController
+import bin.nt.plus.music.MusicDiscView
 import bin.nt.plus.music.MusicPlaybackService
 import bin.nt.plus.music.MusicState
 import bin.nt.plus.music.MusicTrack
@@ -197,7 +197,7 @@ class MainActivity : BaseActivity() {
         private val tracks = ArrayList<MusicTrack>()
 
         class Holder(val view: View) : RecyclerView.ViewHolder(view) {
-            val art: ImageView = view.findViewById(R.id.songArt)
+            val art: MusicDiscView = view.findViewById(R.id.songArt)
             val title: TextView = view.findViewById(R.id.songTitle)
             val meta: TextView = view.findViewById(R.id.songMeta)
             val more: ImageButton = view.findViewById(R.id.songMore)
