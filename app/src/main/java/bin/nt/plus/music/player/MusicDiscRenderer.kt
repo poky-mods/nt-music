@@ -16,8 +16,8 @@ import androidx.core.content.ContextCompat
 import bin.nt.plus.music.R
 import java.util.WeakHashMap
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -25,11 +25,10 @@ object MusicDiscRenderer {
 
     private const val ICON_ALPHA = 0.62f
     private const val ICON_FRACTION = 0.42f
-    private const val LIGHT_CLOUD_ALPHA = 0.85f
-    private const val LIGHT_STREAMER_ALPHA = 3.8f
-    private const val LIGHT_ACCENT_ALPHA = 3.0f
+    private const val LIGHT_CLOUD_ALPHA = 0.55f
+    private const val LIGHT_STREAMER_ALPHA = 2.25f
+    private const val LIGHT_ACCENT_ALPHA = 1.95f
     private val PI_F = PI.toFloat()
-    private val TWO_PI_F = (PI * 2.0).toFloat()
     private val RAD_TO_DEG = (180.0 / PI).toFloat()
     private val ICON_LIGHT_TINT = Color.rgb(27, 31, 38)
 
@@ -190,12 +189,12 @@ object MusicDiscRenderer {
                 intArrayOf(
                     withAlpha(tone, 0),
                     withAlpha(tone, 0),
-                    withAlpha(tone, 36),
-                    withAlpha(tone, 72),
-                    withAlpha(tone, 104),
-                    withAlpha(tone, 118),
+                    withAlpha(tone, 16),
+                    withAlpha(tone, 32),
+                    withAlpha(tone, 48),
+                    withAlpha(tone, 58),
                 ),
-                floatArrayOf(0f, 0.76f, 0.85f, 0.92f, 0.972f, 1f),
+                floatArrayOf(0f, 0.84f, 0.905f, 0.95f, 0.98f, 1f),
                 Shader.TileMode.CLAMP,
             )
         } else {
@@ -212,12 +211,12 @@ object MusicDiscRenderer {
                 intArrayOf(
                     withAlpha(tone, 0),
                     withAlpha(tone, 0),
-                    withAlpha(tone, 18),
-                    withAlpha(tone, 38),
-                    withAlpha(tone, 58),
-                    withAlpha(tone, 70),
+                    withAlpha(tone, 10),
+                    withAlpha(tone, 22),
+                    withAlpha(tone, 36),
+                    withAlpha(tone, 44),
                 ),
-                floatArrayOf(0f, 0.76f, 0.85f, 0.92f, 0.972f, 1f),
+                floatArrayOf(0f, 0.84f, 0.905f, 0.95f, 0.98f, 1f),
                 Shader.TileMode.CLAMP,
             )
         }
@@ -225,6 +224,11 @@ object MusicDiscRenderer {
     }
 
     private fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (alpha shl 24)
+
+    private fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
+        val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
+    }
 
     private fun smokePaint(style: SmokeStyle): Paint = if (style.night) screenPaint else puffPaint
 
@@ -248,20 +252,27 @@ object MusicDiscRenderer {
         for (s in style.streamers) {
             val wave = s.bendPhase + s.bendFreq * t
             val swing = s.angle + s.speed * t + s.wobAmp * sin(s.wobFreq * t + s.wobPhase)
-            val pulse = s.orbit * (1f + s.pulseAmp * sin(s.pulseFreq * t + s.pulsePhase))
+            val pulse = 1f + s.pulseAmp * sin(s.pulseFreq * t + s.pulsePhase)
             val last = (s.count - 1).coerceAtLeast(1)
             for (i in 0..last) {
                 val u = i / last.toFloat()
-                val theta = swing + (u - 0.5f) * s.span + 0.08f * sin(u * TWO_PI_F * s.bendK + wave + 0.7f)
-                val r = pulse + s.bendAmp * sin(u * PI_F * s.bendK + wave)
-                val px = cos(theta) * r
-                val py = sin(theta) * r
-                val taper = 0.3f + 0.7f * sin(PI_F * u).coerceIn(0f, 1f).pow(0.65f)
-                val flow = 0.72f + 0.28f * sin(u * PI_F * 3f + s.flowFreq * t + s.flowPhase)
+                val phase = u * PI_F * s.bendK + wave
+                val theta = swing + (u - 0.5f) * s.span + 0.16f * sin(phase)
+                val r = (s.r0 + (s.r1 - s.r0) * u + s.bendAmp * sin(phase + 1.6f)) * pulse
+                val radial = ((s.r1 - s.r0) + s.bendAmp * s.bendK * PI_F * cos(phase + 1.6f)) * pulse
+                val angular = s.span + 0.16f * s.bendK * PI_F * cos(phase)
+                val cosT = cos(theta)
+                val sinT = sin(theta)
+                val px = cosT * r
+                val py = sinT * r
+                val dx = radial * cosT - r * sinT * angular
+                val dy = radial * sinT + r * cosT * angular
+                val taper = 0.38f + 0.62f * smoothstep(0f, 0.55f, u)
+                val flow = 0.78f + 0.22f * sin(u * PI_F * 3f + s.flowFreq * t + s.flowPhase)
                 val size = s.size * taper * flow
-                val alpha = s.alpha * scale * taper * (0.75f + 0.25f * sin(u * 7f + t * s.flowFreq + s.flowPhase))
+                val alpha = s.alpha * scale * taper * (0.78f + 0.22f * sin(u * 7f + t * s.flowFreq + s.flowPhase))
                 val color = if (u < 0.45f) s.colorA else s.colorB
-                val rotation = theta * RAD_TO_DEG + 90f + 10f * sin(t * 0.2f + u * 4f + s.flowPhase)
+                val rotation = atan2(dy, dx) * RAD_TO_DEG + 10f * sin(t * 0.2f + u * 4f + s.flowPhase)
                 drawPuff(canvas, style.textures[color][s.variant], px, py, size * s.stretch, size, rotation, alpha, paint)
             }
         }
@@ -273,19 +284,26 @@ object MusicDiscRenderer {
         for (a in style.accents) {
             val wave = a.bendPhase + a.bendFreq * t
             val swing = a.angle + a.speed * t + a.wobAmp * sin(a.wobFreq * t + a.wobPhase)
-            val pulse = a.orbit * (1f + a.pulseAmp * sin(a.pulseFreq * t + a.pulsePhase))
+            val pulse = 1f + a.pulseAmp * sin(a.pulseFreq * t + a.pulsePhase)
             val last = (a.count - 1).coerceAtLeast(1)
             for (i in 0..last) {
                 val u = i / last.toFloat()
-                val theta = swing + (u - 0.5f) * a.span + 0.10f * sin(u * TWO_PI_F * a.bendK + wave + 0.4f)
-                val r = pulse + a.bendAmp * sin(u * PI_F * a.bendK + wave)
-                val px = cos(theta) * r
-                val py = sin(theta) * r
-                val taper = 0.22f + 0.78f * sin(PI_F * u).coerceIn(0f, 1f).pow(0.7f)
-                val flow = 0.7f + 0.3f * sin(u * PI_F * 2.6f + a.flowFreq * t + a.flowPhase)
+                val phase = u * PI_F * a.bendK + wave
+                val theta = swing + (u - 0.5f) * a.span + 0.16f * sin(phase)
+                val r = (a.r0 + (a.r1 - a.r0) * u + a.bendAmp * sin(phase + 1.6f)) * pulse
+                val radial = ((a.r1 - a.r0) + a.bendAmp * a.bendK * PI_F * cos(phase + 1.6f)) * pulse
+                val angular = a.span + 0.16f * a.bendK * PI_F * cos(phase)
+                val cosT = cos(theta)
+                val sinT = sin(theta)
+                val px = cosT * r
+                val py = sinT * r
+                val dx = radial * cosT - r * sinT * angular
+                val dy = radial * sinT + r * cosT * angular
+                val taper = 0.42f + 0.58f * smoothstep(0f, 0.5f, u)
+                val flow = 0.76f + 0.24f * sin(u * PI_F * 2.6f + a.flowFreq * t + a.flowPhase)
                 val size = a.size * taper * flow
                 val alpha = a.alpha * scale * taper * (0.78f + 0.22f * sin(u * 6f + t * a.flowFreq + a.flowPhase))
-                val rotation = theta * RAD_TO_DEG + 90f + 14f * sin(t * 0.22f + u * 3f + a.flowPhase)
+                val rotation = atan2(dy, dx) * RAD_TO_DEG + 14f * sin(t * 0.22f + u * 3f + a.flowPhase)
                 drawPuff(canvas, style.textures[a.color][a.variant], px, py, size * a.stretch, size, rotation, alpha, paint)
             }
         }

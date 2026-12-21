@@ -45,7 +45,8 @@ internal class SmokeStyle private constructor() {
         var colorA = 0
         var colorB = 0
         var variant = 0
-        var orbit = 0f
+        var r0 = 0f
+        var r1 = 0f
         var angle = 0f
         var speed = 0f
         var wobAmp = 0f
@@ -70,7 +71,8 @@ internal class SmokeStyle private constructor() {
     class Accent {
         var color = 0
         var variant = 0
-        var orbit = 0f
+        var r0 = 0f
+        var r1 = 0f
         var angle = 0f
         var speed = 0f
         var wobAmp = 0f
@@ -96,9 +98,9 @@ internal class SmokeStyle private constructor() {
         const val COLOR_COUNT = 6
         const val VARIANT_COUNT = 3
         private const val TEXTURE_SIZE = 64
-        private const val CLOUD_COUNT = 8
+        private const val CLOUD_COUNT = 16
         private const val STREAMER_COUNT = 9
-        private const val ACCENT_COUNT = 5
+        private const val ACCENT_COUNT = 6
         private val TWO_PI = (PI * 2.0).toFloat()
         private const val CACHE_LIMIT = 12
 
@@ -152,7 +154,7 @@ internal class SmokeStyle private constructor() {
                     i >= 5 && night -> hsv(hue, 0.16f + tone * 0.14f, 1f)
                     i >= 5 -> hsv(hue, 0.86f + tone * 0.14f, 0.58f + depth * 0.20f)
                     night -> hsv(hue, 0.66f + tone * 0.26f, 0.84f + depth * 0.16f)
-                    else -> hsv(hue, 0.84f + tone * 0.15f, 0.82f + depth * 0.18f)
+                    else -> hsv(hue, 0.84f + tone * 0.14f, 0.88f + depth * 0.14f)
                 }
             }
 
@@ -178,20 +180,28 @@ internal class SmokeStyle private constructor() {
                 order[i] = order[j]
                 order[j] = tmp
             }
-            val cloudSlot = TWO_PI / CLOUD_COUNT
+            val cloudRing = CLOUD_COUNT / 2
+            val cloudSlot = TWO_PI / cloudRing
             val cloudBase = rng.nextFloat() * TWO_PI
             for (i in 0 until CLOUD_COUNT) {
                 val c = style.clouds[i]
                 c.color = order[i % order.size]
                 c.variant = i % VARIANT_COUNT
-                c.orbit = 0.20f + ((i + rng.nextFloat()) / CLOUD_COUNT) * 0.58f
-                c.phase = (i + rng.nextFloat() * 0.9f) * cloudSlot + cloudBase
+                val k = i / 2
+                if (i % 2 == 0) {
+                    c.orbit = 0.64f + ((k + rng.nextFloat() * 0.9f) / cloudRing) * 0.36f
+                    c.phase = (k + rng.nextFloat() * 0.9f) * cloudSlot + cloudBase
+                    c.alpha = 0.30f + rng.nextFloat() * 0.14f
+                } else {
+                    c.orbit = 0.05f + ((k + rng.nextFloat() * 0.9f) / cloudRing) * 0.52f
+                    c.phase = (k + rng.nextFloat() * 0.9f) * cloudSlot + cloudBase + cloudSlot * 0.5f
+                    c.alpha = 0.16f + rng.nextFloat() * 0.10f
+                }
                 c.speed = (0.045f + rng.nextFloat() * 0.07f) * style.vortex
                 c.wobFreq = 0.13f + rng.nextFloat() * 0.18f
                 c.wobAmp = 0.09f + rng.nextFloat() * 0.12f
                 c.wobPhase = rng.nextFloat() * TWO_PI
-                c.size = 0.82f + rng.nextFloat() * 0.42f
-                c.alpha = 0.15f + rng.nextFloat() * 0.11f
+                c.size = 1.05f + rng.nextFloat() * 0.45f + c.orbit * 0.55f
                 c.breathFreq = 0.11f + rng.nextFloat() * 0.16f
                 c.breathPhase = rng.nextFloat() * TWO_PI
                 c.spin = (0.05f + rng.nextFloat() * 0.09f) * style.vortex
@@ -205,22 +215,22 @@ internal class SmokeStyle private constructor() {
                 s.colorA = rng.nextInt(5)
                 s.colorB = (s.colorA + 1 + rng.nextInt(3)) % 5
                 s.variant = rng.nextInt(VARIANT_COUNT)
-                val reach = (i + rng.nextFloat()) / STREAMER_COUNT
-                s.orbit = 0.05f + reach * 0.90f
+                s.r0 = 0.03f + rng.nextFloat() * 0.22f
+                s.r1 = 0.86f + rng.nextFloat() * 0.22f
                 s.angle = (i + rng.nextFloat() * 0.9f) * streamSlot + streamBase
-                s.speed = (0.06f + rng.nextFloat() * 0.10f) * style.vortex
-                s.wobAmp = 0.14f + rng.nextFloat() * 0.24f
+                s.speed = (0.055f + rng.nextFloat() * 0.10f) * style.vortex
+                s.wobAmp = 0.12f + rng.nextFloat() * 0.22f
                 s.wobFreq = 0.09f + rng.nextFloat() * 0.13f
                 s.wobPhase = rng.nextFloat() * TWO_PI
-                s.span = 1.0f + rng.nextFloat() * 0.9f + reach * 0.8f
-                s.bendAmp = 0.07f + rng.nextFloat() * 0.17f
+                s.span = 0.9f + rng.nextFloat() * 1.4f
+                s.bendAmp = 0.06f + rng.nextFloat() * 0.13f
                 s.bendK = 1.0f + rng.nextFloat() * 1.6f
                 s.bendFreq = 0.09f + rng.nextFloat() * 0.15f
                 s.bendPhase = rng.nextFloat() * TWO_PI
-                s.size = 0.14f + rng.nextFloat() * 0.10f + reach * 0.08f
-                s.alpha = 0.085f + rng.nextFloat() * 0.075f
-                s.count = 13 + rng.nextInt(3)
-                s.pulseAmp = 0.025f + rng.nextFloat() * 0.055f
+                s.size = 0.17f + rng.nextFloat() * 0.11f
+                s.alpha = 0.09f + rng.nextFloat() * 0.075f
+                s.count = 16 + rng.nextInt(4)
+                s.pulseAmp = 0.03f + rng.nextFloat() * 0.06f
                 s.pulseFreq = 0.07f + rng.nextFloat() * 0.09f
                 s.pulsePhase = rng.nextFloat() * TWO_PI
                 s.stretch = 1.18f + rng.nextFloat() * 0.28f
@@ -234,21 +244,21 @@ internal class SmokeStyle private constructor() {
                 val a = style.accents[i]
                 a.color = if (i % 2 == 0) 5 else rng.nextInt(5)
                 a.variant = rng.nextInt(VARIANT_COUNT)
-                val reach = (i + rng.nextFloat()) / ACCENT_COUNT
-                a.orbit = 0.08f + reach * 0.86f
+                a.r0 = 0.10f + rng.nextFloat() * 0.42f
+                a.r1 = 0.86f + rng.nextFloat() * 0.20f
                 a.angle = (i + rng.nextFloat() * 0.9f) * accentSlot + accentBase
-                a.speed = (0.085f + rng.nextFloat() * 0.13f) * style.vortex
-                a.wobAmp = 0.10f + rng.nextFloat() * 0.2f
+                a.speed = (0.08f + rng.nextFloat() * 0.14f) * style.vortex
+                a.wobAmp = 0.12f + rng.nextFloat() * 0.22f
                 a.wobFreq = 0.11f + rng.nextFloat() * 0.15f
                 a.wobPhase = rng.nextFloat() * TWO_PI
-                a.span = 0.85f + rng.nextFloat() * 0.8f + reach * 0.6f
-                a.bendAmp = 0.06f + rng.nextFloat() * 0.13f
+                a.span = 0.8f + rng.nextFloat() * 1.3f
+                a.bendAmp = 0.05f + rng.nextFloat() * 0.11f
                 a.bendK = 1.0f + rng.nextFloat() * 1.8f
                 a.bendFreq = 0.12f + rng.nextFloat() * 0.18f
                 a.bendPhase = rng.nextFloat() * TWO_PI
-                a.size = 0.05f + rng.nextFloat() * 0.055f + reach * 0.025f
+                a.size = 0.07f + rng.nextFloat() * 0.06f
                 a.alpha = 0.11f + rng.nextFloat() * 0.11f
-                a.count = 10 + rng.nextInt(3)
+                a.count = 12 + rng.nextInt(3)
                 a.pulseAmp = 0.03f + rng.nextFloat() * 0.05f
                 a.pulseFreq = 0.09f + rng.nextFloat() * 0.10f
                 a.pulsePhase = rng.nextFloat() * TWO_PI
