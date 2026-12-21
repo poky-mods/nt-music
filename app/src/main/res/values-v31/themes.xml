@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The three Monet accents on Android 12+, where the colour comes from the wallpaper rather than from
+  a fixed value.
+
+  The wallpaper accent fills all three colour roles, matching every other overlay in
+  `values/themes.xml`, and `AccentColor` resolves the very same `system_accentN_500` resource in Java
+  for the picker pill, the toolbar, the status bar and folder tiles — so the style and the runtime
+  paint cannot disagree. `colorOnPrimary` stays white here because XML cannot test a wallpaper
+  colour's luminance; `BaseActivity` flips the real bar polarity at runtime instead.
+
+  The selection roles are restated in each overlay below exactly as in `values/themes.xml`: both
+  `android:colorControlActivated` and `android:textColorHighlight` are `?attr/colorPrimary`, which in
+  this configuration is the wallpaper accent, so the caret, the handles and the editor's highlight
+  all wear the same colour as the primary.
+-->
+<resources>
+
+    <style name="Theme.NtManager.Accent.Monet1" parent="Theme.NtManager">
+        <item name="colorPrimary">@android:color/system_accent1_500</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">@android:color/system_accent1_500</item>
+        <item name="android:colorAccent">@android:color/system_accent1_500</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Monet2" parent="Theme.NtManager">
+        <item name="colorPrimary">@android:color/system_accent2_500</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">@android:color/system_accent2_500</item>
+        <item name="android:colorAccent">@android:color/system_accent2_500</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Monet3" parent="Theme.NtManager">
+        <item name="colorPrimary">@android:color/system_accent3_500</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">@android:color/system_accent3_500</item>
+        <item name="android:colorAccent">@android:color/system_accent3_500</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+</resources>

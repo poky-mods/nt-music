@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark palette: same names as the light one so DayNight swaps everything at once.
+
+  The general surface is #303030 here (values/colors.xml is #FAFAFA), so the panes, the command
+  bar, the drawer and the window background all sit on the same dark grey instead of the old
+  near-black #17181B. The chrome stays #303030 too — it is the dark default that an accent theme
+  will drive later, in both modes.
+
+  Everything below that was picked against the old #17181B base is re-tuned for #303030: a divider
+  or a folder tile drawn at #303030 on a #303030 surface disappears, so those roles are lifted
+  instead of being carried over unchanged.
+-->
+<resources>
+    <color name="brand_primary">#FF8C9EFF</color>
+    <color name="brand_primary_dark">#FF5C6BC0</color>
+    <color name="brand_secondary">#FF4DB6AC</color>
+    <color name="on_primary">#FF11131A</color>
+
+    <color name="brand_surface">#FF303030</color>
+    <color name="brand_on_surface">#FFECEFF4</color>
+
+    <!-- Chrome: dark in both modes, the accent will drive it later. -->
+    <color name="header_bg">#FF303030</color>
+    <!-- The app-wide background: panes, command bar, drawer, window. -->
+    <color name="surface">#FF303030</color>
+    <!-- Lighter than the surface, so an activated drawer row still reads as a selection. -->
+    <color name="surface_variant">#FF3E3E3E</color>
+    <color name="on_surface">#FFECEFF4</color>
+    <color name="on_surface_variant">#FFA8AEB8</color>
+    <color name="divider">#FF3C3C3C</color>
+    <color name="bar_divider">#FF484848</color>
+    <!-- See values/colors.xml: the switch roles are lifted at night like every other role that
+         would otherwise sink into the #303030 surface. -->
+    <color name="switch_thumb_off">#FFECEFF4</color>
+    <color name="switch_thumb_off_disabled">#FF6B7075</color>
+    <color name="switch_track_off">#FF4A4A4A</color>
+    <color name="switch_track_off_disabled">#FF3C3C3C</color>
+    <color name="header_title">#FFFFFFFF</color>
+    <color name="header_subtitle">#FF9E9E9E</color>
+    <color name="pane_seam_shadow">#FF000000</color>
+    <color name="pane_seam_divider">#FFBBBBBB</color>
+
+    <!-- Tiles: night values. Only six of the file colours have a night variant (file_bak,
+         file_dex, file_arsc, file_audio, file_html, file_folder); the rest keep the light colour
+         in both modes. `file_folder` drops to #151515, darker than the #303030 surface — that is
+         intentional, not a bug. -->
+    <color name="icon_tile">#FF456273</color>
+    <color name="icon_glyph">#FFFFFFFF</color>
+    <color name="file_bak">#FF456273</color>
+    <color name="file_dex">#FF357476</color>
+    <color name="file_arsc">#FF985E00</color>
+    <color name="file_audio">#FFB52425</color>
+    <color name="file_html">#FF00649F</color>
+    <color name="file_folder">#FF151515</color>
+    <!-- Same cyan in both modes: the link role does not flip at night. -->
+    <color name="file_link">#FF00636D</color>
+    <!-- See values/colors.xml. The light green would sink into #303030, so the badge fill is
+         lifted at night like the modified tint. -->
+    <color name="badge_split">#FF66BB6A</color>
+    <!-- See values/colors.xml. The light green would sink into #303030, so the modified tint is
+         lifted at night while staying clearly green rather than reading as the accent. -->
+    <color name="file_modified">#FF66BB6A</color>
+    <color name="drawer_edge">#4D000000</color>
+
+    <color name="ic_launcher_background">#FF3F51B5</color>
+    <!-- Lighter blue so the footer buttons keep contrast on the #3E3E3E dialog at night. -->
+    <color name="dialog_action">#FF64B5F6</color>
+    <!-- The light red would sink into the #3E3E3E dialog, so the error role is lifted. -->
+    <color name="error_text">#FFF2B8B5</color>
+    <!-- Text editor at night: the chrome stays #303030, the page drops below it, and the caret
+         follows the default token colour so it reads on the dark page. -->
+    <color name="editor_toolbar">#FF303030</color>
+    <color name="editor_meta_text">#FFA0A0A0</color>
+    <color name="editor_background">#FF212121</color>
+    <color name="editor_text">#FFA9B7C6</color>
+    <color name="editor_gutter">#FF36383A</color>
+    <color name="editor_line_number">#FF6A6A6A</color>
+    <color name="editor_divider">#FF424242</color>
+    <color name="editor_current_line">#FF2A2A2A</color>
+    <color name="editor_cursor">#FFA9B7C6</color>
+    <!-- Fallbacks only: the editor paints its selection fill, its caret and its drag handles with the
+         theme's `colorPrimary` — the resource-based primary that `android:textColorHighlight` and
+         `android:colorControlActivated` point at in every theme — so these two are read only when the
+         context's theme carries no primary at all. They alias that primary instead of carrying a blue
+         of their own. -->
+    <color name="editor_selection">@color/primary_default</color>
+    <color name="editor_handle">@color/primary_default</color>
+    <color name="editor_indent_guide">#FF3A3A3A</color>
+    <color name="editor_active_indent_guide">#FF669797</color>
+    <color name="editor_brace_match">#33039BE5</color>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <dimen name="text_header_title">18sp</dimen>
+    <dimen name="text_header_subtitle">12sp</dimen>
+    <dimen name="bottom_bar_height">47dp</dimen>
+
+    <dimen name="row_icon_size">32dp</dimen>
+    <dimen name="row_icon_inset">3dp</dimen>
+    <dimen name="row_icon_gap">2dp</dimen>
+    <dimen name="row_padding_vertical">4dp</dimen>
+    <dimen name="row_size_gap">5dp</dimen>
+    <dimen name="row_tile_radius">5dp</dimen>
+    <dimen name="row_tile_shadow_gap">2dp</dimen>
+    <dimen name="row_glyph_size">16dp</dimen>
+    <dimen name="row_badge_size">16dp</dimen>
+    <dimen name="row_badge_inset">1dp</dimen>
+
+    <dimen name="text_row_title">13sp</dimen>
+    <dimen name="text_row_meta">10sp</dimen>
+
+</resources>

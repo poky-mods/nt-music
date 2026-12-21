@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Key glyph for keystores and key files. 1024x1024 viewport. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="1024.0"
+    android:viewportHeight="1024.0">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M668,90.8C521.4,90.8 402.8,209.4 402.8,356C402.8,387.2 409,418.4 418.4,449.6L90.8,777.2L90.8,933.2L246.8,933.2L246.8,839.6L340.4,839.6L340.4,746L434,746L574.4,605.6C602.5,615 633.7,621.2 668,621.2C814.6,621.2 933.2,502.6 933.2,356C933.2,209.4 814.6,90.8 668,90.8ZM746,371.6C693,371.6 652.4,331 652.4,278C652.4,225 693,184.4 746,184.4C799,184.4 839.6,225 839.6,278C839.6,331 799,371.6 746,371.6Z" />
+</vector>

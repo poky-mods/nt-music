@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Browse-mode command bar. A stock Material BottomNavigationView with labels hidden, so the five
+  actions read as a flat icon strip: back, forward, new, swap, up.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_back"
+        android:icon="@drawable/ic_nav_back"
+        android:title="@string/nav_back" />
+
+    <item
+        android:id="@+id/nav_forward"
+        android:icon="@drawable/ic_nav_forward"
+        android:title="@string/nav_forward" />
+
+    <item
+        android:id="@+id/nav_new"
+        android:icon="@drawable/ic_nav_add"
+        android:title="@string/nav_new" />
+
+    <item
+        android:id="@+id/nav_swap"
+        android:icon="@drawable/ic_nav_swap"
+        android:title="@string/nav_swap" />
+
+    <item
+        android:id="@+id/nav_up"
+        android:icon="@drawable/ic_nav_up"
+        android:title="@string/nav_up" />
+</menu>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Swap panes: two horizontal arrows, the upper one pointing right and the lower one pointing
+  left. The lower arrow is drawn at partial alpha so it reads as the fainter "other side" arrow.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportHeight="24"
+    android:viewportWidth="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16,5l-1.41,1.41L16.17,8H4v2h12.17l-1.58,1.59L16,13l4,-4z" />
+    <path
+        android:fillAlpha="0.62"
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8,11l1.41,1.41L7.83,14H20v2H7.83l1.58,1.59L8,19l-4,-4z" />
+</vector>

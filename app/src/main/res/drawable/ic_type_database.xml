@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Database cylinder glyph for .db / .sqlite / .sqlite3, the `database` style in MT's table.
+     Hand-authored to match the MDI database silhouette; swap in MT's ic_database vector when the
+     Mt mcp workspace is reachable (resource 0x7f080126 in workspace hmyy3it1). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24.0"
+    android:viewportHeight="24.0">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12 3C7.58 3 4 4.79 4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7c0-2.21-3.58-4-8-4zm0 2c3.87 0 6 1.5 6 2s-2.13 2-6 2-6-1.5-6-2 2.13-2 6-2zM6 9.5C7.8 10.5 10 11 12 11s4.2-.5 6-1.5V12c0 .5-2.13 2-6 2s-6-1.5-6-2V9.5zm0 5C7.8 15.5 10 16 12 16s4.2-.5 6-1.5V17c0 .5-2.13 2-6 2s-6-1.5-6-2v-2.5z" />
+</vector>

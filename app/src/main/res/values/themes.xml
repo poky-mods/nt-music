@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.NtManager" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary_default</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorSecondary">@color/primary_default</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="switchStyle">@style/Widget.NtManager.Switch</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+    <style name="Theme.NtManager.TransparentPlayback" parent="Theme.NtManager">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
+
+    <style name="Widget.NtManager.Toolbar" parent="Widget.MaterialComponents.Toolbar.Surface">
+        <item name="android:elevation">0dp</item>
+        <item name="titleTextAppearance">@style/NtManager.ToolbarTitle</item>
+        <item name="subtitleTextAppearance">@style/NtManager.ToolbarSubtitle</item>
+    </style>
+
+    <style name="Widget.NtManager.BottomNav" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="android:background">@color/surface</item>
+        <item name="android:backgroundTint">@color/surface</item>
+        <item name="android:elevation">0dp</item>
+        <item name="itemIconTint">@color/on_surface_variant</item>
+        <item name="itemTextColor">@color/on_surface_variant</item>
+    </style>
+
+    <style name="Widget.NtManager.Switch" parent="Widget.MaterialComponents.CompoundButton.Switch">
+        <item name="thumbTint">@color/switch_thumb_tint</item>
+        <item name="trackTint">@color/switch_track_tint</item>
+        <item name="trackTintMode">src_in</item>
+    </style>
+
+    <style name="NtManager.ToolbarTitle" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="android:textSize">@dimen/text_header_title</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="NtManager.ToolbarSubtitle" parent="TextAppearance.MaterialComponents.Subtitle2">
+        <item name="android:textSize">@dimen/text_header_subtitle</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="RowTitle" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:textSize">@dimen/text_row_title</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="RowMeta" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">@dimen/text_row_meta</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="PopupWindowAnimation">
+        <item name="android:windowEnterAnimation">@anim/scale_in</item>
+        <item name="android:windowExitAnimation">@anim/scale_out</item>
+    </style>
+
+    <style name="PopupWindowAnimationTranslate">
+        <item name="android:windowEnterAnimation">@anim/translate_in</item>
+        <item name="android:windowExitAnimation">@anim/translate_out</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Default" parent="Theme.NtManager">
+        <item name="colorPrimary">#FF42A5F5</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF42A5F5</item>
+        <item name="android:colorAccent">#FF42A5F5</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Black" parent="Theme.NtManager">
+        <item name="colorPrimary">#FF42A5F5</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF42A5F5</item>
+        <item name="android:colorAccent">#FF42A5F5</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.LightGray" parent="Theme.NtManager">
+        <item name="colorPrimary">#FF00BF9F</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF00BF9F</item>
+        <item name="android:colorAccent">#FF00BF9F</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Blue" parent="Theme.NtManager">
+        <item name="colorPrimary">#FFFFB300</item>
+        <item name="colorOnPrimary">#FF1B1B1B</item>
+        <item name="colorSecondary">#FFFFB300</item>
+        <item name="android:colorAccent">#FFFFB300</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.DodgerBlue" parent="Theme.NtManager">
+        <item name="colorPrimary">#FFFFB300</item>
+        <item name="colorOnPrimary">#FF1B1B1B</item>
+        <item name="colorSecondary">#FFFFB300</item>
+        <item name="android:colorAccent">#FFFFB300</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.RoyalBlue" parent="Theme.NtManager">
+        <item name="colorPrimary">#FFFFB300</item>
+        <item name="colorOnPrimary">#FF1B1B1B</item>
+        <item name="colorSecondary">#FFFFB300</item>
+        <item name="android:colorAccent">#FFFFB300</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.DarkSalmon" parent="Theme.NtManager">
+        <item name="colorPrimary">#FFF4AC05</item>
+        <item name="colorOnPrimary">#FF2A1006</item>
+        <item name="colorSecondary">#FFF4AC05</item>
+        <item name="android:colorAccent">#FFF4AC05</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Pink" parent="Theme.NtManager">
+        <item name="colorPrimary">#FFE8799D</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FFE8799D</item>
+        <item name="android:colorAccent">#FFE8799D</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Purple" parent="Theme.NtManager">
+        <item name="colorPrimary">#FFE8799D</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FFE8799D</item>
+        <item name="android:colorAccent">#FFE8799D</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Green" parent="Theme.NtManager">
+        <item name="colorPrimary">#FFC0CA33</item>
+        <item name="colorOnPrimary">#FF14200A</item>
+        <item name="colorSecondary">#FFC0CA33</item>
+        <item name="android:colorAccent">#FFC0CA33</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.DeepGreen" parent="Theme.NtManager">
+        <item name="colorPrimary">#FFC0CA33</item>
+        <item name="colorOnPrimary">#FF14200A</item>
+        <item name="colorSecondary">#FFC0CA33</item>
+        <item name="android:colorAccent">#FFC0CA33</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Teal" parent="Theme.NtManager">
+        <item name="colorPrimary">#FF1E88E5</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF1E88E5</item>
+        <item name="android:colorAccent">#FF1E88E5</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Monet1" parent="Theme.NtManager">
+        <item name="colorPrimary">#FF000000</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF000000</item>
+        <item name="android:colorAccent">#FF000000</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Monet2" parent="Theme.NtManager">
+        <item name="colorPrimary">#FF000000</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF000000</item>
+        <item name="android:colorAccent">#FF000000</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Theme.NtManager.Accent.Monet3" parent="Theme.NtManager">
+        <item name="colorPrimary">#FF000000</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF000000</item>
+        <item name="android:colorAccent">#FF000000</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">?attr/colorPrimary</item>
+    </style>
+
+</resources>

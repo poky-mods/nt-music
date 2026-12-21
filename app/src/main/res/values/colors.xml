@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#FF3F51B5</color>
+    <color name="brand_primary_dark">#FF2A3A8F</color>
+    <color name="brand_secondary">#FF00897B</color>
+    <color name="on_primary">#FFFFFFFF</color>
+
+    <color name="primary_default">#FF42A5F5</color>
+
+    <color name="brand_surface">#FFFFFFFF</color>
+    <color name="brand_on_surface">#FF1B1B1F</color>
+
+    <color name="header_bg">#FF303030</color>
+    <color name="surface">#FFFAFAFA</color>
+    <color name="surface_variant">#FFFFFFFF</color>
+    <color name="on_surface">#FF111111</color>
+    <color name="on_surface_variant">#FF646464</color>
+    <color name="divider">#FFE3E5E9</color>
+    <color name="bar_divider">#FFBBBBBB</color>
+
+    <color name="switch_thumb_off">#FFFFFFFF</color>
+    <color name="switch_thumb_off_disabled">#FFEDEDED</color>
+    <color name="switch_track_off">#FFBDBDBD</color>
+    <color name="switch_track_off_disabled">#FFE0E0E0</color>
+    <color name="header_title">#FFFFFFFF</color>
+    <color name="header_subtitle">#FF9E9E9E</color>
+    <color name="pane_seam_shadow">#FF000000</color>
+    <color name="pane_seam_divider">#FFBBBBBB</color>
+
+    <color name="icon_tile">#FF607D8B</color>
+    <color name="icon_glyph">#FFFFFFFF</color>
+    <color name="file_txt">#FF314D9D</color>
+    <color name="file_json">#FF314D9D</color>
+    <color name="file_pdf">#FFF44336</color>
+    <color name="file_html">#FF2083BD</color>
+    <color name="file_image">#FFFF9800</color>
+    <color name="file_audio">#FFE53935</color>
+    <color name="file_archive">#FF6D4C41</color>
+    <color name="file_apk">#FF4CAF50</color>
+    <color name="file_arsc">#FFD9A342</color>
+    <color name="file_default">#FF6D4C41</color>
+    <color name="file_bak">#FF607D8B</color>
+    <color name="file_dex">#FF5F9EA0</color>
+    <color name="file_folder">#FF303030</color>
+    <color name="file_link">#FF00838F</color>
+
+    <!-- Split-APK badge fill (ic_badge_split) while the bundle's own icon is still being parsed.
+         Green on purpose: it marks "split bundle", and it is the state the badge is in before the
+         real icon replaces it. -->
+    <color name="badge_split">#FF388E3C</color>
+
+    <!-- The "this file was modified" name tint. Green on purpose: it is the one role in the list
+         that must not be confused with the accent, which paints selection, folders and the header
+         and therefore already owns the accent-coloured text a row can show. Dark enough to hold
+         contrast on the light surface. -->
+    <color name="file_modified">#FF2E7D32</color>
+    
+    <color name="type_file">#FF607D8B</color>
+    <color name="type_text">#FF3860AF</color>
+    <color name="type_code">#FF3860AF</color>
+    <color name="type_xml">#FF3860AF</color>
+    <color name="type_script">#FF3860AF</color>
+    <color name="type_compress">#FF795548</color>
+    <color name="type_apks">#FF795548</color>
+    <color name="type_image">#FF39A1A2</color>
+    <color name="type_audio">#E53935</color>
+    <color name="type_apk">#FF40AD3E</color>
+    <color name="type_dex">#FF5F9EA0</color>
+    <color name="type_arsc">#FFD9A342</color>
+    <color name="type_database">#FF9960AD</color>
+    <color name="type_class">#FF5E819E</color>
+    <color name="type_font">#3F51B5</color>
+    <color name="type_key">#FF6D9B00</color>
+    <color name="type_xls">#FF6D9B00</color>
+    <color name="type_hex">#FF607D8B</color>
+    <color name="type_jks">#FF607D8B</color>
+    <color name="type_mtp">#FF33A597</color>
+    <color name="type_html">#FF2083BD</color>
+    <color name="type_video">#FFFB8C00</color>
+    <color name="type_ppt">#FFD65D55</color>
+    <color name="type_pdf">#FFD81E06</color>
+    
+    <color name="dialog_action">#FF42A5F5</color>
+    <!-- Inline error under a dialog field. Dark enough to read on the light dialog surface. -->
+    <color name="error_text">#FFB3261E</color>
+
+    <color name="drawer_edge">#1F000000</color>
+
+    <color name="ic_launcher_background">#FF3F51B5</color>
+    <color name="ic_launcher_bg_dark">#FF000000</color>
+    <!-- Text editor. Day palette: white chrome, a faint gutter, and the caret and selection
+         roles that the syntax tokens in assets/syntax/syntax.json do not own. -->
+    <color name="editor_toolbar">#FFFFFFFF</color>
+    <color name="editor_meta_text">#FF646464</color>
+    <color name="editor_background">#FFFFFFFF</color>
+    <color name="editor_text">#FF212121</color>
+    <color name="editor_gutter">#FFF8F8F8</color>
+    <color name="editor_line_number">#FFB0B0B0</color>
+    <color name="editor_divider">#FFE0E0E0</color>
+    <color name="editor_current_line">#FFF5F5F5</color>
+    <color name="editor_cursor">#FF212121</color>
+    <!-- Fallbacks only: the editor paints its selection fill, its caret and its drag handles with the
+         theme's `colorPrimary` — the resource-based primary that `android:textColorHighlight` and
+         `android:colorControlActivated` point at in every theme — so these two are read only when the
+         context's theme carries no primary at all. They alias that primary instead of carrying a blue
+         of their own. -->
+    <color name="editor_selection">@color/primary_default</color>
+    <color name="editor_handle">@color/primary_default</color>
+    <color name="editor_indent_guide">#FFE9E9E9</color>
+    <color name="editor_active_indent_guide">#FF669797</color>
+    <color name="editor_brace_match">#33039BE5</color>
+</resources>

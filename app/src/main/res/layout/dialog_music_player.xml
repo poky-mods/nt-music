@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="24dp"
+    android:paddingBottom="24dp">
+
+    <TextView
+        android:id="@+id/musicTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:gravity="center"
+        android:maxLines="3"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="20sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/musicArtist"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:gravity="center"
+        android:maxLines="2"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/musicTitle" />
+
+    <bin.nt.plus.music.MusicDiscView
+        android:id="@+id/musicDisc"
+        android:layout_width="250dp"
+        android:layout_height="250dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:contentDescription="@string/music_artwork"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/musicArtist" />
+
+    <SeekBar
+        android:id="@+id/musicSeek"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:max="100"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/musicDisc" />
+
+    <TextView
+        android:id="@+id/musicElapsed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="2dp"
+        android:textSize="12sp"
+        app:layout_constraintStart_toStartOf="@id/musicSeek"
+        app:layout_constraintTop_toBottomOf="@id/musicSeek" />
+
+    <TextView
+        android:id="@+id/musicDuration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="16dp"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toEndOf="@id/musicSeek"
+        app:layout_constraintTop_toBottomOf="@id/musicSeek" />
+
+    <ImageButton
+        android:id="@+id/musicPlay"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:layout_marginTop="32dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/music_play"
+        android:padding="2dp"
+        android:src="@drawable/ic_music_play"
+        app:layout_constraintEnd_toStartOf="@id/musicNext"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@id/musicPrevious"
+        app:layout_constraintTop_toBottomOf="@id/musicSeek" />
+
+    <ImageButton
+        android:id="@+id/musicPrevious"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/music_previous"
+        android:padding="4dp"
+        android:src="@drawable/ic_music_previous"
+        app:layout_constraintBottom_toBottomOf="@id/musicPlay"
+        app:layout_constraintEnd_toStartOf="@id/musicPlay"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@id/musicRepeat"
+        app:layout_constraintTop_toTopOf="@id/musicPlay" />
+
+    <ImageButton
+        android:id="@+id/musicNext"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/music_next"
+        android:padding="4dp"
+        android:src="@drawable/ic_music_next"
+        app:layout_constraintBottom_toBottomOf="@id/musicPlay"
+        app:layout_constraintEnd_toStartOf="@id/musicQueue"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@id/musicPlay"
+        app:layout_constraintTop_toTopOf="@id/musicPlay" />
+
+    <ImageButton
+        android:id="@+id/musicRepeat"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/music_repeat"
+        android:padding="8dp"
+        android:src="@drawable/ic_music_repeat"
+        app:layout_constraintBottom_toBottomOf="@id/musicPlay"
+        app:layout_constraintEnd_toStartOf="@id/musicPrevious"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintHorizontal_chainStyle="spread"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/musicPlay" />
+
+    <ImageButton
+        android:id="@+id/musicQueue"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/music_queue"
+        android:padding="8dp"
+        android:src="@drawable/ic_music_queue"
+        app:layout_constraintBottom_toBottomOf="@id/musicPlay"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@id/musicNext"
+        app:layout_constraintTop_toTopOf="@id/musicPlay" />
+</androidx.constraintlayout.widget.ConstraintLayout>

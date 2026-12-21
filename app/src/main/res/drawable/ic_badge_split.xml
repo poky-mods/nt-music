@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Corner badge for a split APK (.apks/.xapk/.apkm) before its own icon is parsed: the white
+     separator disc the package badge uses, filled with the split green instead of a glyph.
+     FileListAdapter requests the bundle's real icon for this slot, and the row swaps it in under
+     the same white rim (FileRowView.showBadgeThumbnail) — so the placeholder and the icon are the
+     same badge in two states, never a wrench. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="12dp"
+    android:height="12dp"
+    android:viewportWidth="24.0"
+    android:viewportHeight="24.0">
+    <!-- white separator disc -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,0C5.37,0 0,5.37 0,12s5.37,12 12,12 12,-5.37 12,-12S18.63,0 12,0z" />
+    <!-- green disc -->
+    <path
+        android:fillColor="@color/badge_split"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2z" />
+</vector>

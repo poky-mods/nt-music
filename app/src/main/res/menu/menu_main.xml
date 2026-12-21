@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_pick_song"
+        android:icon="@drawable/ic_nav_add"
+        android:title="@string/music_home_pick"
+        app:showAsAction="always" />
+</menu>
