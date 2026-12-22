@@ -13,6 +13,7 @@ data class MusicState(
     val speed: Float = 1f,
     val background: Boolean = false,
     val sleepRemainingMs: Long = 0L,
+    val error: String? = null,
 ) {
     val current: MusicTrack? get() = tracks.getOrNull(index)
 }

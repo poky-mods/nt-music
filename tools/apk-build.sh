@@ -117,7 +117,7 @@ step_telegram() {
   local repo="${GITHUB_REPOSITORY:-}"
   local sha="${GITHUB_SHA:-}"
   local api="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
-  local commit_message apk tag archive bytes mb caption
+  local commit_message apk tag apk_name bytes mb caption
 
   commit_message="$(
     git log -1 --pretty=%B 2>/dev/null \
@@ -143,41 +143,32 @@ step_telegram() {
     return 0
   fi
 
-  archive="nt-music-${tag}.zip"
-  python3 - "$archive" "$apk" <<'PY'
-import sys
-from zipfile import ZIP_DEFLATED, ZipFile
-
-output, source = sys.argv[1:3]
-with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
-    archive.write(source, "nt-music-release.apk")
-PY
-
-  bytes="$(stat -c '%s' "$archive")"
+  apk_name="nt-music-${tag}.apk"
+  bytes="$(stat -c '%s' "$apk")"
   mb="$(awk -v b="$bytes" 'BEGIN { printf "%.1f", b / 1048576 }')"
   if [ "$bytes" -gt $((50 * 1024 * 1024)) ]; then
-    echo "::error::${archive} is ${mb} MB (over Telegram's 50 MB upload limit)"
+    echo "::error::${apk_name} is ${mb} MB (over Telegram's 50 MB upload limit)"
     return 1
   fi
 
   caption="$commit_message"
   if ! tg_api /tmp/telegram-response.json \
         -F "chat_id=${TELEGRAM_CHAT_ID}" \
-        -F "document=@${archive};filename=${archive}" \
+        -F "document=@${apk};filename=${apk_name}" \
         -F "caption=${caption}" \
         "$api/sendDocument"; then
-    echo "::error::Telegram did not accept ${archive}"
+    echo "::error::Telegram did not accept ${apk_name}"
     sed "s|${TELEGRAM_BOT_TOKEN}|***|g" /tmp/telegram-response.json 2>/dev/null || true
     return 1
   fi
 
   if ! python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("ok") else 1)' /tmp/telegram-response.json; then
-    echo "::error::Telegram rejected the APK archive"
+    echo "::error::Telegram rejected ${apk_name}"
     sed "s|${TELEGRAM_BOT_TOKEN}|***|g" /tmp/telegram-response.json
     return 1
   fi
 
-  echo "Sent release APK in ${archive} (${mb} MB) to Telegram."
+  echo "Sent release APK ${apk_name} (${mb} MB) to Telegram."
 }
 
 step_telegram_log() {

@@ -1,9 +1,12 @@
 package bin.nt.plus.music
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.view.LayoutInflater
@@ -15,6 +18,7 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import bin.nt.plus.music.databinding.ActivityMainBinding
@@ -40,7 +44,10 @@ class MainActivity : BaseActivity() {
     private var connection: ServiceConnection? = null
     private var boundState: MusicState? = null
     private var pendingPlayer: Pair<String, Boolean>? = null
+    private var pendingPlay: String? = null
     private var openPlayerOnConnect = false
+
+    private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     private val songAdapter = SongAdapter(
         onClick = { path -> openPlayer(path) },
@@ -56,7 +63,7 @@ class MainActivity : BaseActivity() {
         recentPaths.add(0, path)
         saveRecent()
         renderSongs()
-        controller?.play(path) ?: startService(Intent(this, MusicPlaybackService::class.java))
+        controller?.play(path) ?: run { pendingPlay = path }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,6 +85,11 @@ class MainActivity : BaseActivity() {
         binding.nowPlayingToggle.setOnClickListener { controller?.toggle() }
 
         renderSongs()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -131,7 +143,11 @@ class MainActivity : BaseActivity() {
 
     private fun renderNowPlaying(state: MusicState) {
         boundState = state
-        val track = state.current ?: return
+        val track = state.current
+        if (track == null) {
+            binding.nowPlaying.visibility = View.GONE
+            return
+        }
         binding.nowPlaying.visibility = View.VISIBLE
         binding.nowPlayingTitle.text = track.title
         binding.nowPlayingArtist.text = track.artist
@@ -153,6 +169,10 @@ class MainActivity : BaseActivity() {
                 saveRecent()
                 renderSongs()
             }
+            pendingPlay?.let { path ->
+                pendingPlay = null
+                bound.play(path)
+            }
             pendingPlayer?.let { (requested, autoPlay) ->
                 pendingPlayer = null
                 bound.showPlayer(this@MainActivity, requested, autoPlay = autoPlay)
@@ -169,12 +189,27 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        if (intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false)) {
-            intent.removeExtra(EXTRA_OPEN_PLAYER)
+    private fun handleOpenPlayerIntent() {
+        if (!intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false)) return
+        intent.removeExtra(EXTRA_OPEN_PLAYER)
+        val bound = controller
+        val path = bound?.state()?.current?.path
+        if (bound != null && path != null) {
+            bound.showPlayer(this, path, autoPlay = false)
+        } else {
             openPlayerOnConnect = true
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleOpenPlayerIntent()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        handleOpenPlayerIntent()
         val intent = Intent(this, MusicPlaybackService::class.java)
         intent.action = MusicPlaybackService.ACTION_ATTACH
         bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)

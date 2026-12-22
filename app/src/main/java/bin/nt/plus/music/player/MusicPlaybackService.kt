@@ -1,6 +1,8 @@
 package bin.nt.plus.music.player
 
 import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -19,7 +21,6 @@ import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
 import android.telephony.TelephonyManager
-import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -34,14 +35,12 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import bin.nt.plus.music.MainActivity
 import bin.nt.plus.music.R
 import bin.nt.plus.music.file.MimeFileTypes
-import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import java.io.ByteArrayOutputStream
@@ -108,6 +107,9 @@ class MusicPlaybackService : MediaSessionService() {
     private var prefs: SharedPreferences? = null
     private var playerDialog: MusicPlayerDialog? = null
     private var releasing = false
+    private var pendingPath: String? = null
+    private var loadingPath: String? = null
+    private var errorMessage: String? = null
 
     private val progress = object : Runnable {
         override fun run() {
@@ -127,6 +129,7 @@ class MusicPlaybackService : MediaSessionService() {
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_READY) errorMessage = null
             notifyState()
         }
 
@@ -163,6 +166,7 @@ class MusicPlaybackService : MediaSessionService() {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            errorMessage = getString(R.string.music_unavailable)
             releaseWakeLock()
             notifyState()
         }
@@ -270,23 +274,6 @@ class MusicPlaybackService : MediaSessionService() {
         }
     }
 
-    private inner class MusicNotificationProvider : DefaultMediaNotificationProvider(
-        this@MusicPlaybackService,
-        { NOTIFICATION_ID },
-        CHANNEL_ID,
-        R.string.music_notification_channel,
-    ) {
-        override fun addNotificationActions(
-            mediaSession: MediaSession,
-            mediaButtons: ImmutableList<CommandButton>,
-            builder: NotificationCompat.Builder,
-            actionFactory: MediaNotification.ActionFactory,
-        ): IntArray {
-            super.addNotificationActions(mediaSession, mediaButtons, builder, actionFactory)
-            return IntArray(0)
-        }
-    }
-
     override fun onCreate() {
         super.onCreate()
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -294,7 +281,12 @@ class MusicPlaybackService : MediaSessionService() {
         repeatMode = prefs?.getInt(KEY_REPEAT, REPEAT_OFF) ?: REPEAT_OFF
         shuffle = prefs?.getBoolean(KEY_SHUFFLE, false) ?: false
         background = prefs?.getBoolean(KEY_BACKGROUND, false) ?: false
-        val notificationProvider = MusicNotificationProvider()
+        ensureNotificationChannel()
+        val notificationProvider = DefaultMediaNotificationProvider.Builder(this)
+            .setNotificationId(NOTIFICATION_ID)
+            .setChannelId(CHANNEL_ID)
+            .setChannelName(R.string.music_notification_channel)
+            .build()
         notificationProvider.setSmallIcon(R.drawable.ic_stat_music)
         setMediaNotificationProvider(notificationProvider)
 
@@ -315,13 +307,15 @@ class MusicPlaybackService : MediaSessionService() {
         currentPlayer.addListener(playerListener)
         player = currentPlayer
 
-        mediaSession = MediaSession.Builder(this, currentPlayer)
+        val session = MediaSession.Builder(this, currentPlayer)
             .setId("bin.nt.plus.music.session")
             .setSessionActivity(openIntent())
             .setCallback(SessionCallback())
             .setMediaButtonPreferences(customButtons())
             .setPeriodicPositionUpdateEnabled(true)
             .build()
+        mediaSession = session
+        addSession(session)
 
         val filter = IntentFilter().apply {
             addAction(TelephonyManager.ACTION_PHONE_STATE_CHANGED)
@@ -346,6 +340,7 @@ class MusicPlaybackService : MediaSessionService() {
         releasing = true
         playerDialog?.dismiss()
         playerDialog = null
+        loadingPath = null
         handler.removeCallbacks(progress)
         try {
             unregisterReceiver(callReceiver)
@@ -353,11 +348,30 @@ class MusicPlaybackService : MediaSessionService() {
         }
         releaseWakeLock()
         player?.removeListener(playerListener)
-        mediaSession?.release()
+        val session = mediaSession
         mediaSession = null
+        if (session != null) {
+            if (isSessionAdded(session)) removeSession(session)
+            session.release()
+        }
         player?.release()
         player = null
         super.onDestroy()
+    }
+
+    private fun ensureNotificationChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            getString(R.string.music_notification_channel),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = getString(R.string.music_notification_channel_desc)
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(channel)
     }
 
     private fun openIntent(): PendingIntent {
@@ -486,6 +500,7 @@ class MusicPlaybackService : MediaSessionService() {
             } else {
                 (sleepDeadline - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
             },
+            error = errorMessage,
         )
     }
 
@@ -515,6 +530,7 @@ class MusicPlaybackService : MediaSessionService() {
         onLocateFile: ((String) -> Unit)?,
         onDismiss: (() -> Unit)?,
     ) {
+        pendingPath = path
         playerDialog?.dismiss()
         val created = MusicPlayerDialog(
             activity,
@@ -536,25 +552,36 @@ class MusicPlaybackService : MediaSessionService() {
     }
 
     private fun play(path: String) {
+        pendingPath = path
+        errorMessage = null
         val existing = tracks.indexOfFirst { it.path == path }
         if (existing >= 0) {
             index = existing
             selectTrack(existing, autoplay = true)
             return
         }
+        if (loadingPath == path) return
+        loadingPath = path
         thread(name = "music-scan") {
-            val parent = File(path).parentFile
-            val paths = parent?.listFiles { file ->
-                file.isFile && MimeFileTypes.of(file.name) === MimeFileTypes.AUDIO
-            }?.map { it.absolutePath }?.sortedBy { it.lowercase() } ?: emptyList()
-            val ordered = if (path in paths) paths else listOf(path) + paths
+            val ordered = try {
+                val parent = File(path).parentFile
+                val paths = parent?.listFiles { file ->
+                    file.isFile && MimeFileTypes.of(file.name) === MimeFileTypes.AUDIO
+                }?.map { it.absolutePath }?.sortedBy { it.lowercase() } ?: emptyList()
+                if (path in paths) paths else listOf(path) + paths
+            } catch (_: Exception) {
+                listOf(path)
+            }
             val loaded = ordered.map(MusicTrack::from)
-            loaded.forEach(::discArtwork)
+            loaded.forEach { track -> runCatching { discArtwork(track) } }
             handler.post {
-                if (loaded.isEmpty()) {
+                if (loadingPath == path) loadingPath = null
+                val target = loaded.indexOfFirst { it.path == path }
+                if (target < 0) {
+                    errorMessage = getString(R.string.music_unavailable)
                     notifyState()
                 } else {
-                    loadPlaylist(loaded, loaded.indexOfFirst { it.path == path }.coerceAtLeast(0))
+                    loadPlaylist(loaded, target)
                 }
             }
         }
@@ -563,9 +590,12 @@ class MusicPlaybackService : MediaSessionService() {
     private fun loadPlaylist(loaded: List<MusicTrack>, target: Int, autoplay: Boolean = true) {
         val currentPlayer = player ?: return
         if (loaded.isEmpty()) return
+        loadingPath = null
+        errorMessage = null
         tracks.clear()
         tracks.addAll(loaded)
         index = target.coerceIn(0, tracks.lastIndex)
+        pendingPath = tracks[index].path
         currentPlayer.setMediaItems(tracks.map(::mediaItem), index, 0L)
         currentPlayer.repeatMode = mediaRepeatMode(repeatMode)
         currentPlayer.shuffleModeEnabled = shuffle
@@ -579,7 +609,9 @@ class MusicPlaybackService : MediaSessionService() {
     private fun selectTrack(target: Int, autoplay: Boolean) {
         val currentPlayer = player ?: return
         if (tracks.isEmpty()) return
+        errorMessage = null
         index = target.coerceIn(0, tracks.lastIndex)
+        pendingPath = tracks[index].path
         if (currentPlayer.mediaItemCount == tracks.size) {
             currentPlayer.seekTo(index, 0L)
         } else {
@@ -595,16 +627,22 @@ class MusicPlaybackService : MediaSessionService() {
         val currentPlayer = player ?: return
         if (currentPlayer.isPlaying) {
             pause()
-        } else if (tracks.isEmpty()) {
-            tracks.firstOrNull()?.path?.let(::play)
-        } else {
-            playCurrent()
+            return
         }
+        if (tracks.isEmpty() || currentPlayer.mediaItemCount == 0) {
+            pendingPath?.let(::play)
+            return
+        }
+        playCurrent()
     }
 
     private fun playCurrent() {
         val currentPlayer = player ?: return
-        if (tracks.isEmpty()) return
+        if (tracks.isEmpty()) {
+            pendingPath?.let(::play)
+            return
+        }
+        errorMessage = null
         val target = index.coerceAtLeast(0)
         if (currentPlayer.mediaItemCount == 0) {
             loadPlaylist(tracks.toList(), target)
@@ -627,6 +665,7 @@ class MusicPlaybackService : MediaSessionService() {
     private fun next() {
         val currentPlayer = player ?: return
         if (tracks.isEmpty()) return
+        errorMessage = null
         if (!shuffle && repeatMode == REPEAT_OFF && index >= tracks.lastIndex) {
             currentPlayer.seekTo(0L)
             currentPlayer.playWhenReady = false
@@ -643,6 +682,7 @@ class MusicPlaybackService : MediaSessionService() {
     private fun previous() {
         val currentPlayer = player ?: return
         if (tracks.isEmpty()) return
+        errorMessage = null
         if (currentPlayer.currentPosition > 3000L) {
             currentPlayer.seekTo(0L)
             notifyState()
@@ -730,6 +770,11 @@ class MusicPlaybackService : MediaSessionService() {
     private fun dismissNotification() {
         player?.stop()
         player?.clearMediaItems()
+        tracks.clear()
+        index = -1
+        pendingPath = null
+        loadingPath = null
+        errorMessage = null
         releaseWakeLock()
         notifyState()
         if (listeners.isEmpty() && !background) stopSelf()
@@ -737,6 +782,9 @@ class MusicPlaybackService : MediaSessionService() {
 
     private fun stop() {
         sleepDeadline = 0L
+        pendingPath = null
+        loadingPath = null
+        errorMessage = null
         handler.removeCallbacks(progress)
         player?.stop()
         player?.clearMediaItems()

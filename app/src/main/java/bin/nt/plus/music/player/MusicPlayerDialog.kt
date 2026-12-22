@@ -1,9 +1,12 @@
 package bin.nt.plus.music.player
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.os.Build
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +15,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import bin.nt.plus.music.R
@@ -33,6 +37,7 @@ class MusicPlayerDialog(
 
     private var seeking = false
     private var lastArtKey: String? = null
+    private var lastError: String? = null
     private var started = false
     private var dismissed = false
 
@@ -120,6 +125,36 @@ class MusicPlayerDialog(
         )
 
         binding.musicDisc.spinning = state.playing
+
+        if (state.error == null) {
+            lastError = null
+        } else if (state.error != lastError) {
+            lastError = state.error
+            Toast.makeText(activity, state.error, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        val manager = NotificationManagerCompat.from(activity)
+        if (manager.areNotificationsEnabled()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(
+                activity,
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFICATIONS,
+            )
+            return
+        }
+        Toast.makeText(activity, R.string.music_notifications_needed, Toast.LENGTH_LONG).show()
+        try {
+            activity.startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
+            )
+        } catch (_: Exception) {
+        }
     }
 
     private fun showSettings(state: MusicState, anchor: View) {
@@ -136,19 +171,10 @@ class MusicPlayerDialog(
             ).apply {
                 setTrailingView(valueView(activity, if (state.background) activity.getString(R.string.music_on) else activity.getString(R.string.music_off), accent))
                 setSelectListener {
-                    if (!state.background && !NotificationManagerCompat.from(activity).areNotificationsEnabled()) {
-                        Toast.makeText(activity, R.string.music_notifications_needed, Toast.LENGTH_LONG).show()
-                        try {
-                            activity.startActivity(
-                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                    .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
-                            )
-                        } catch (_: Exception) {
-                        }
-                    } else {
-                        controller.setBackground(!state.background)
-                        showSettings(controller.state(), anchor)
-                    }
+                    val enabled = !state.background
+                    if (enabled) requestNotificationPermission()
+                    controller.setBackground(enabled)
+                    showSettings(controller.state(), anchor)
                 }
             },
         )
@@ -278,18 +304,9 @@ class MusicPlayerDialog(
             ).apply {
                 setTrailingView(switchView(activity, state.background))
                 setSelectListener {
-                    if (!state.background && !NotificationManagerCompat.from(activity).areNotificationsEnabled()) {
-                        Toast.makeText(activity, R.string.music_notifications_needed, Toast.LENGTH_LONG).show()
-                        try {
-                            activity.startActivity(
-                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                    .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
-                            )
-                        } catch (_: Exception) {
-                        }
-                    } else {
-                        controller.setBackground(!state.background)
-                    }
+                    val enabled = !state.background
+                    if (enabled) requestNotificationPermission()
+                    controller.setBackground(enabled)
                 }
             },
         )
@@ -389,5 +406,9 @@ class MusicPlayerDialog(
         val total = (ms.coerceAtLeast(0L) / 1000L).toInt()
         val seconds = total % 60
         return "${total / 60}:${if (seconds < 10) "0" else ""}$seconds"
+    }
+
+    private companion object {
+        const val REQUEST_NOTIFICATIONS = 4201
     }
 }
